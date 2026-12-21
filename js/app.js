@@ -2,32 +2,40 @@
 'use strict';
 const M = $('#main');
 const alle = new URLSearchParams(location.search).has('alle');
+let beamer = false; // Live-Verbindung steht
 const NOETIG = 4; // so viele Spiele öffnen das Finale
 const geschafft = () => SPIELE.filter((s) => S.best[s.id]).length;
 const finaleOffen = () => alle || geschafft() >= NOETIG;
 const sterne = (n) => `<span class="sterne" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'an' : ''}">★</i>`).join('')}</span>`;
 const zeige = (kl, ...k) => { M.className = kl; M.replaceChildren(...k); scrollTo(0, 0); };
 const gehe = (z) => { if (location.hash === z) route(); else location.hash = z; };
-const wuerfel = () => `${pick(NAME_A)}-${pick(NAME_B)} ${pick(NAME_C)}`;
+const wuerfel = () => [NAME_A, NAME_B, NAME_C].map((l) => Math.floor(Math.random() * l.length));
+const neueId = () => Array.from({ length: 16 }, () => pick([...'abcdefghijklmnopqrstuvwxyz0123456789'])).join('');
 
 // ---------------------------------------------------------------- Start
 function vStart() {
-  let name = S.name || wuerfel(), taps = 0;
-  const feld = h('b', { class: 'elfname' }, name);
+  let name = S.n || wuerfel(), g = S.g || 2, taps = 0;
+  const feld = h('b', { class: 'elfname' }, teamName(name));
   const r = h('button', { type: 'button', class: 'rudiknopf', 'aria-label': 'Rudi anstupsen', html: rudi(S.best.finale ? 'rot' : 'gelb', 230) });
   r.onclick = () => {
     r.classList.remove('stups'); void r.offsetWidth; r.classList.add('stups'); ton('hopp');
     if (++taps === 5 && !S.hid.includes('rudi')) { toast('🤧 Haaaatschi! Da fliegt etwas aus Rudis Nase …'); fund('rudi'); }
   };
+  const rollen = h('p', { class: 'rollen', 'aria-live': 'polite' });
+  const knoepfe = [2, 3].map((k) => h('button', { type: 'button', onclick: () => { g = k; zeigG(); ton('tick'); } }, k === 2 ? 'Zu zweit' : 'Zu dritt'));
+  const zeigG = () => {
+    knoepfe.forEach((b, i) => b.setAttribute('aria-pressed', i + 2 === g));
+    rollen.innerHTML = 'Verteilt schnell die Farben: ' + WICHTEL.slice(0, g).map(([n, f]) => `<span class="wfarbe" style="--w:${f}"><i></i>${n}</span>`).join(' ');
+  };
+  zeigG();
   zeige('start',
     h('section', { class: 'held' },
       h('div', { class: 'heldtext' },
         h('h1', {}, 'Rudis Nase ist aus!'),
-        h('p', { class: 'gross' }, 'Heute Nacht soll der Schlitten starten, aber Rentier Rudi leuchtet nicht mehr. Betriebsgeheimnis vom Nordpol: Seine Nase ist mit Universalindikator beschichtet. Und jetzt ist sie trocken und gelb.'),
-        h('p', {}, 'Spiele dich durch das Nordpol-Labor und bring die Nase wieder zum Leuchten!'),
-        h('div', { class: 'ausweis' }, h('small', {}, 'Dein Wichtel-Ausweis'), feld,
-          h('button', { type: 'button', class: 'btn klein hell', onclick: () => { name = wuerfel(); feld.textContent = name; feld.classList.remove('pop'); void feld.offsetWidth; feld.classList.add('pop'); ton('tick'); } }, '🎲 Neuer Name')),
-        h('button', { type: 'button', class: 'btn gross rot', onclick: () => { S.name = name; sichern(); kopf(); ton('jingle'); gehe('#/haus'); } }, S.name ? 'Weiterspielen' : 'Mission starten')),
+        h('p', { class: 'gross' }, 'Heute Nacht soll der Schlitten starten, aber Rentier Rudi leuchtet nicht mehr. Seine Nase ist mit Universalindikator beschichtet. Und jetzt ist sie trocken und gelb. Bringt sie wieder zum Leuchten!'),
+        h('div', { class: 'ausweis' }, h('b', {}, 'Ein Gerät pro Team. Wie viele seid ihr?'), h('div', { class: 'groesse', role: 'group', 'aria-label': 'Teamgröße' }, ...knoepfe), rollen, h('small', {}, 'Euer Teamname'), feld,
+          h('button', { type: 'button', class: 'btn klein hell', onclick: () => { name = wuerfel(); feld.textContent = teamName(name); feld.classList.remove('pop'); void feld.offsetWidth; feld.classList.add('pop'); ton('tick'); } }, '🎲 Neuer Name')),
+        h('button', { type: 'button', class: 'btn gross rot', onclick: () => { S.n = name; S.g = g; S.id = S.id || neueId(); sichern(); kopf(); ton('jingle'); gehe('#/haus'); } }, S.n ? 'Weiterspielen' : 'Mission starten')),
       h('div', { class: 'heldbild' }, r,
         h('aside', { class: 'mitspielen' }, h('img', { src: 'img/qr.svg', alt: 'QR-Code zum Spiel', width: 170, height: 170 }),
           h('p', {}, h('b', {}, 'Mitspielen'), h('br'), 'hopfllg.github.io/', h('br'), 'mission-proton-', h('br'), 'weihnachten')))));
@@ -43,18 +51,18 @@ function vHaus() {
   });
   const tuer = off
     ? h('a', { href: '#/finale', class: 'tuer offen' }, h('span', { html: rudi(S.best.finale ? 'rot' : 'gelb', 84) }), h('span', {}, h('b', {}, S.best.finale ? 'Rudi leuchtet! Noch einmal?' : 'Finale: Rette Rudis Nase'), h('small', {}, 'Die Tür ist offen. Rudi wartet.')))
-    : h('div', { class: 'tuer' }, h('span', { class: 'fi', 'aria-hidden': 'true' }, '🔒'), h('span', {}, h('b', {}, 'Finale: Rette Rudis Nase'), h('small', {}, `Bring ${NOETIG} Fenster zum Leuchten (${g} von ${NOETIG})`)));
+    : h('div', { class: 'tuer' }, h('span', { class: 'fi', 'aria-hidden': 'true' }, '🔒'), h('span', {}, h('b', {}, 'Finale: Rette Rudis Nase'), h('small', {}, `Bringt ${NOETIG} Fenster zum Leuchten (${g} von ${NOETIG})`)));
   zeige('haus',
-    h('section', { class: 'stand' }, h('div', {}, h('small', {}, S.name), h('b', {}, `${ri} ${rn}`)), h('p', {}, nx ? `Noch ${zahl(nx[0] - p)} Punkte bis „${nx[1]}“` : 'Höher geht es am Nordpol nicht.')),
+    h('section', { class: 'stand' }, h('div', {}, h('small', {}, teamName(S.n)), h('b', {}, `${ri} ${rn}`)), h('p', {}, nx ? `Noch ${zahl(nx[0] - p)} Punkte bis „${nx[1]}“` : 'Höher geht es am Nordpol nicht.')),
     h('section', { class: 'gebaeude' }, h('div', { class: 'mond', 'aria-hidden': 'true' }), versteck('mond', 'v1'), h('div', { class: 'schornstein' }, versteck('schornstein', 'v2')),
       h('div', { class: 'dach' }, h('h1', {}, 'Nordpol-Labor')), h('div', { class: 'wand' }, h('div', { class: 'fensterreihe' }, ...fensterL), tuer)),
-    h('section', { class: 'fuss' }, h('p', {}, `Versteckte Protonen: ${S.hid.length} von 5. Manche sitzen in diesem Haus, andere tauchen erst beim Spielen auf.`),
+    h('section', { class: 'fuss' }, h('p', {}, `Versteckte Protonen: ${S.hid.length} von 5. Manche sitzen in diesem Haus, andere tauchen erst beim Spielen auf.`), h('p', { class: 'beamer' + (beamer ? ' ok' : '') }, beamer ? BEAMER_AN : BEAMER_AUS),
       h('div', { class: 'zwei' }, S.best.finale ? h('a', { class: 'btn klein hell', href: '#/urkunde' }, 'Urkunde ansehen') : null, h('a', { class: 'btn klein hell', href: '#/start' }, 'Zu Rudi'), h('button', { type: 'button', class: 'btn klein hell', onclick: neustart }, 'Neu anfangen'))));
 }
 function neustart() {
   const d = fenster(h('h2', {}, 'Alles löschen?'), h('p', {}, 'Punkte, Sterne und gefundene Protonen auf diesem Gerät sind dann weg.'),
     h('div', { class: 'zwei' }, h('button', { type: 'button', class: 'btn klein hell', onclick: () => d.close() }, 'Behalten'),
-      h('button', { type: 'button', class: 'btn klein rot', onclick: () => { d.close(); S = { v: 1, name: null, best: {}, hid: [], witz: 0, ton: S.ton }; sichern(); gehe('#/start'); } }, 'Löschen')));
+      h('button', { type: 'button', class: 'btn klein rot', onclick: () => { d.close(); { const id = S.id; S = leer(S.ton); S.id = id; } sichern(); gehe('#/start'); } }, 'Löschen')));
 }
 
 // ---------------------------------------------------------------- Spiel und Ergebnis
@@ -62,12 +70,13 @@ function vSpiel(id) {
   const s = SPIELE.find((x) => x.id === id);
   if (!s) return gehe('#/haus');
   const b = S.best[id];
-  zeige('spiel', h('section', { class: 'karte intro' }, h('div', { class: 'gi', 'aria-hidden': 'true' }, s.i), h('h1', {}, s.t), h('p', { html: rich(s.wie) }),
-    b ? h('p', { class: 'rekord', html: `Dein Rekord: ${zahl(b.pts)} Punkte ${sterne(b.stars)}` }) : null,
+  zeige('spiel', h('section', { class: 'karte intro' }, h('div', { class: 'gi', 'aria-hidden': 'true' }, s.i), h('h1', {}, s.t), h('p', { html: rich(s.wie) }), h('p', { class: 'regel' }, 'Gerät in die Mitte. Erst einigen, dann tippen. Oben steht, wer dran ist.'),
+    b ? h('p', { class: 'rekord', html: `Euer Rekord: ${zahl(b.pts)} Punkte ${sterne(b.stars)}` }) : null,
     h('div', { class: 'zwei' }, h('a', { class: 'btn hell', href: '#/haus' }, 'Zurück'), h('button', { type: 'button', class: 'btn gruen', onclick: () => los(s) }, 'Los geht’s!'))));
 }
 function los(s) {
-  const L = neuesLeben(), box = h('section', { class: 'karte brett b-' + s.id });
+  const L = neuesLeben(), box = h('section', { class: 'karte brett b-' + s.id }, h('div', { class: 'dran', 'aria-live': 'polite' }));
+  S.start = (S.start || 0) + 1; sichern();
   zeige('spiel', box);
   s.fn(box, L, (e) => { if (L.an) ergebnis(s, e); });
 }
@@ -100,7 +109,7 @@ function vFinale() {
   const L = neuesLeben(), weg = new Set();
   let nass = false, fehl = 0, zu = false;
   const bild = h('div', { class: 'nasebild', html: rudi('gelb', 200) }), text = h('div', { class: 'antwort', 'aria-live': 'polite' }), regal = h('div', { class: 'regal' });
-  const box = h('section', { class: 'karte brett finale' }, h('h1', {}, 'Rette Rudis Nase'), h('p', { class: 'auftrag' }, 'Die Nase ist trocken und gelb. Zwei Dinge aus dem Regal bringen sie zum Leuchten. Die Reihenfolge zählt!'), bild, text, regal);
+  const box = h('section', { class: 'karte brett finale' }, h('h1', {}, 'Rette Rudis Nase'), h('p', { class: 'auftrag' }, 'Die Nase ist trocken und gelb. Zwei Dinge aus dem Regal bringen sie zum Leuchten. Einigt euch: Die Reihenfolge zählt!'), bild, text, regal);
   zeige('spiel', box);
   const sag = (html, gut) => { text.innerHTML = `<div class="${gut ? 'gut' : 'falsch'}">${rich(html)}</div>`; };
   for (const x of REGAL) { const b = h('button', { type: 'button', class: 'ding', html: `<i aria-hidden="true">${x.i}</i><span>${rich(x.t)}</span>`, onclick: () => nimm(x, b) }); regal.append(b); }
@@ -113,7 +122,7 @@ function vFinale() {
       return sag('<b>Die Nase ist feucht!</b> Jetzt sitzen dort Wasser-Moleküle und warten. Worauf eigentlich?', true);
     }
     if (x.id === 'hcl') {
-      if (!nass) { fehl++; ton('bad'); return sag('<b>Nichts passiert.</b> {HCl} will sein Proton verschenken, aber auf der trockenen Nase nimmt es keiner. Das kennst du vom trockenen Indikatorpapier.'); }
+      if (!nass) { fehl++; ton('bad'); return sag('<b>Nichts passiert.</b> {HCl} will sein Proton verschenken, aber auf der trockenen Nase nimmt es keiner. Das kennt ihr vom trockenen Indikatorpapier.'); }
       zu = true; ton('hopp'); sag('<b>Es kribbelt!</b> {HCl}-Moleküle treffen auf Wasser-Moleküle. Wir zoomen ganz nah heran …', true);
       return L.nach(zoom, ruhig ? 600 : 1900);
     }
@@ -123,7 +132,7 @@ function vFinale() {
   function zoom() {
     const st = h('div', { class: 'zoom', html: zoomBild('HCl', 'H2O', true) }), t = h('div', { class: 'antwort', 'aria-live': 'polite' });
     let durch = false;
-    box.replaceChildren(h('h1', {}, 'Ganz nah auf Rudis Nase'), h('p', { class: 'auftrag' }, 'Tippe auf das H-Atom, das als Proton hinüberspringt.'), st, t);
+    box.replaceChildren(h('h1', {}, 'Ganz nah auf Rudis Nase'), h('p', { class: 'auftrag' }, 'Tippt auf das H-Atom, das als Proton hinüberspringt.'), st, t);
     $$('.hatom', st).forEach((a) => {
       const go = () => {
         if (durch) return;
@@ -137,7 +146,7 @@ function vFinale() {
   }
   function frage(t) {
     $('.auftrag', box).innerHTML = rich('{HCl} + {H2O} → {Cl^-} + {H3O^+}<br><b>Letzte Frage: Warum wird die Nase jetzt rot?</b>');
-    const O = mix([['Weil {H3O^+}-Ionen entstanden sind. Sie färben den Indikator rot.', null], ['Weil Chlorid-Ionen rot sind.', 'Chlorid-Ionen sind farblos. Schau auf das andere Teilchen.'], ['Weil Rudi sich so freut.', 'Süß, aber Freude hat keinen pH-Wert.']]);
+    const O = mix([['Weil {H3O^+}-Ionen entstanden sind. Sie färben den Indikator rot.', null], ['Weil Chlorid-Ionen rot sind.', 'Chlorid-Ionen sind farblos. Schaut auf das andere Teilchen.'], ['Weil Rudi sich so freut.', 'Süß, aber Freude hat keinen pH-Wert.']]);
     t.replaceChildren(h('div', { class: 'wahl' }, ...O.map(([x, f]) => h('button', { type: 'button', class: 'btn hell', html: `<span>${rich(x)}</span>`, onclick(e) { if (!f) return abflug(); fehl++; ton('bad'); e.currentTarget.disabled = true; toast(f, 'rot'); } }))));
   }
   function abflug() {
@@ -153,18 +162,25 @@ function vFinale() {
 function vUrkunde() {
   if (!S.best.finale) return gehe('#/haus');
   const [, rn, ri] = rang(), st = Object.values(S.best).reduce((a, b) => a + b.stars, 0), zeile = (a, b) => h('div', {}, h('dt', {}, a), h('dd', {}, b));
-  zeige('urk', h('section', { class: 'urkunde' }, h('div', { html: rudi('rot', 130) }), h('small', {}, 'Nordpol-Labor, Abteilung Leuchtnasen'), h('h1', {}, S.name), h('p', {}, 'hat Rudis Nase gerettet und trägt ab sofort den Titel:'), h('p', { class: 'titel' }, `${ri} ${rn}`),
+  zeige('urk', h('section', { class: 'urkunde' }, h('div', { html: rudi('rot', 130) }), h('small', {}, 'Nordpol-Labor, Abteilung Leuchtnasen'), h('h1', {}, teamName(S.n)), h('p', {}, 'hat Rudis Nase gerettet und trägt ab sofort den Titel:'), h('p', { class: 'titel' }, `${ri} ${rn}`),
     h('dl', {}, zeile('Punkte', zahl(summe())), zeile('Sterne', `${st} von 21`), zeile('Protonen', `${S.hid.length} von 5`)), h('p', { class: 'gruss' }, 'Frohe Weihnachten, liebe 10b!')),
   h('div', { class: 'zwei' }, h('a', { class: 'btn hell', href: '#/haus' }, 'Punkte verbessern'), h('button', { type: 'button', class: 'btn rot', onclick: () => { konfetti(); ton('lied'); } }, 'Noch mal feiern')));
 }
+
+const BEAMER_AN = 'Mit dem Beamer verbunden', BEAMER_AUS = 'Ohne Beamer-Verbindung, das Spiel läuft trotzdem';
 
 // ---------------------------------------------------------------- Navigation
 function route() {
   neuesLeben(); $$('dialog').forEach((d) => d.close()); kopf();
   const [, a, b] = location.hash.split('/');
-  if (!S.name) return vStart();
+  if (!S.n || !S.g || !S.id) return vStart();
   ({ haus: vHaus, finale: vFinale, urkunde: vUrkunde, spiel: () => vSpiel(b) }[a] || vStart)();
 }
 $('#ton').addEventListener('click', () => { S.ton = !S.ton; sichern(); kopf(); ton('ok'); });
 addEventListener('hashchange', route);
 route();
+LIVE = liveKanal({
+  msg(m) { if (m.t === 'hallo') melden(Math.random() * 1500); },
+  status(ok) { beamer = ok; const e = $('.beamer'); if (e) { e.classList.toggle('ok', ok); e.textContent = ok ? BEAMER_AN : BEAMER_AUS; } if (ok) melden(); },
+});
+setInterval(() => { if (!document.hidden) melden(Math.random() * 3000); }, 25000);

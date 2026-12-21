@@ -22,11 +22,18 @@ const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---------------------------------------------------------------- Spielstand (nur auf dem Gerät)
 const KEY = 'mission-proton-xmas';
 let S = laden();
-function laden() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch { /* neu */ } return { v: 1, name: null, best: {}, hid: [], witz: 0, ton: true }; }
+function laden() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch { /* neu */ } return leer(true); }
+function leer(ton) { return { v: 1, n: null, g: 0, start: 0, id: null, best: {}, hid: [], witz: 0, ton }; }
 function sichern() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* privater Modus */ } }
 const summe = () => Object.values(S.best).reduce((a, b) => a + b.pts, 0) + S.hid.length * 50;
 const rang = (p = summe()) => [...RAENGE].reverse().find((r) => p >= r[0]);
-function kopf() { $('#punkte').innerHTML = S.name ? `<b>${zahl(summe())}</b> Punkte` : ''; $('#ton').textContent = S.ton ? '🔔' : '🔕'; $('#ton').setAttribute('aria-pressed', S.ton); }
+function kopf() { $('#punkte').innerHTML = S.n ? `<b>${zahl(summe())}</b> Punkte` : ''; $('#ton').textContent = S.ton ? '🔔' : '🔕'; $('#ton').setAttribute('aria-pressed', S.ton); melden(); }
+// Stand an den Beamer melden (siehe live.js); ohne Verbindung passiert nichts
+let LIVE = null, meldeUhr = null;
+function melden(ms = 300) {
+  clearTimeout(meldeUhr);
+  meldeUhr = setTimeout(() => { if (LIVE && S.n) LIVE.sende({ t: 's', id: S.id, n: S.n, g: S.g, p: Math.min(7250, summe()), f: SPIELE.map((s) => S.best[s.id]?.stars || 0), z: S.best.finale ? 1 : 0 }); }, ms);
+}
 
 // ---------------------------------------------------------------- Töne
 let ac = null;

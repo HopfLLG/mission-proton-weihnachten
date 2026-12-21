@@ -1,6 +1,14 @@
 // Die sechs Mini-Spiele. Jedes: fn(box, L, fertig); fertig({ pts 0–1000, stars 1–3, info, merke: [] })
 'use strict';
 const leiste = (box, txt) => { const l = h('div', { class: 'leiste' }), a = h('span', {}, txt || ''), b = h('b', { class: 'serie' }), c = h('span', {}); l.append(a, b, c); box.append(l); return { a, b, c, serie(n) { b.textContent = n >= 3 ? `🔥 ${n}er-Serie` : ''; b.classList.toggle('an', n >= 3); } }; };
+// Anzeige, welcher Wichtel gerade am Gerät dran ist
+const dranWer = (k) => WICHTEL[(S.start + k) % (S.g || 2)];
+function dran(k) {
+  const e = $('.dran'); if (!e) return;
+  const [n, f] = dranWer(k); if (e.dataset.n === n) return;
+  e.dataset.n = n; e.style.setProperty('--w', f); e.innerHTML = `<i></i>Wichtel ${n} ist dran`;
+  e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop');
+}
 const tempo = (t0) => Math.max(0, Math.round(20 * (1 - (performance.now() - t0) / 7000)));
 
 // ================================================================ 1 Elfen-Funk: wischen
@@ -13,7 +21,7 @@ function spielFunk(box, L, fertig) {
   let karte;
   function neu() {
     if (i >= W.length) return fertig({ pts: pts + (ok === 12 ? 40 : 0), stars: ok >= 11 ? 3 : ok >= 8 ? 2 : 1, info: `${ok} von 12 Funksprüchen richtig`, merke });
-    zu = false; t0 = performance.now(); bQ.disabled = bW.disabled = false;
+    zu = false; dran(Math.floor(i / 2)); t0 = performance.now(); bQ.disabled = bW.disabled = false;
     l.a.textContent = `Funkspruch ${i + 1} von 12`; l.serie(serie); l.c.textContent = `✔ ${ok}`;
     karte = h('div', { class: 'funk rein' }, h('span', { class: 'fkopf' }, '📻 Elfen-Funk'), h('p', { html: rich(W[i][0]) }));
     feld.replaceChildren(karte); ziehen(karte);
@@ -48,7 +56,7 @@ function spielSchnee(box, L, fertig) {
   const erkl = (r) => `${nm(r.don)} wirft das Proton: Protonendonator, also Säure. ${nm(r.akz)} fängt es mit einem freien Elektronenpaar: Protonenakzeptor, also Base.`;
   function neu() {
     if (i >= 12) return fertig({ pts: pts + (ok === 12 ? 40 : 0), stars: ok >= 11 ? 3 : ok >= 8 ? 2 : 1, info: `${ok} von 12 Runden richtig`, merke: [...new Set(merke)] });
-    const r = R[i], art = arten[i]; t0 = performance.now(); aus.innerHTML = '';
+    const r = R[i], art = arten[i]; dran(Math.floor(i / 2)); t0 = performance.now(); aus.innerHTML = '';
     l.a.textContent = `Runde ${i + 1} von 12`; l.serie(serie); l.c.textContent = `✔ ${ok}`;
     if (art === 'wird') {
       const vomDon = Math.random() < .5, x = vomDon ? r.don : r.akz, y = vomDon ? r.pd : r.pa;
@@ -98,7 +106,7 @@ function spielPinguin(box, L, fertig) {
   see.append(h('div', { class: 'ufer', html: '🎄 🐟🐟🐟 🎄' }), reihe, start, pin); box.append(frage, see, aus);
   function neu() {
     if (i >= 10) return fertig({ pts: Math.max(100, pts), stars: nass <= 1 ? 3 : nass <= 4 ? 2 : 1, info: nass ? `${nass}-mal ins Eiswasser geplumpst` : 'Trockenen Fußes angekommen!', merke });
-    zu = false; erst = true; aus.innerHTML = ''; l.a.textContent = `Sprung ${i + 1} von 10`; l.c.textContent = nass ? `💦 ${nass}` : '💦 0';
+    zu = false; erst = true; dran(i); aus.innerHTML = ''; l.a.textContent = `Sprung ${i + 1} von 10`; l.c.textContent = nass ? `💦 ${nass}` : '💦 0';
     frage.innerHTML = runden[i].q; pin.getAnimations().forEach((a) => a.cancel()); pin.classList.remove('weg');
     reihe.replaceChildren(...runden[i].o.map((o) => h('button', { type: 'button', class: 'scholle', onclick: (e) => sprung(o, e.currentTarget) }, o.t)));
     see.classList.remove('neu'); void see.offsetWidth; see.classList.add('neu');
@@ -129,7 +137,7 @@ function spielBaum(box, L, fertig) {
   baum.innerHTML = `<svg viewBox="0 0 300 330" role="img" aria-label="Weihnachtsbaum"><rect x="136" y="286" width="28" height="36" fill="#7a5230"/><path d="M150 40 L212 140 H182 L236 220 H200 L262 296 H38 L100 220 H64 L118 140 H88Z" fill="#1f7a5c" stroke="#125240" stroke-width="4" stroke-linejoin="round"/><path d="M104 128 Q150 152 200 124 M80 208 Q150 240 224 206 M52 286 Q150 316 250 284" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/><path class="spitze" d="M150 12 l7 17 18 1 -14 12 5 18 -16 -10 -16 10 5 -18 -14 -12 18 -1Z" fill="#46607d"/><g class="kugeln"></g></svg>`;
   function runde() {
     if (r >= BAUM.length) { $('.spitze', baum).setAttribute('fill', '#ffc857'); baum.classList.add('fertig'); ton('jingle'); frage.textContent = 'Der Baum strahlt!'; kiste.innerHTML = ''; aus.replaceChildren(h('button', { type: 'button', class: 'btn', onclick: () => fertig({ pts: Math.max(100, 1000 - fehler * 60), stars: fehler <= 1 ? 3 : fehler <= 4 ? 2 : 1, info: fehler ? `${fehler} ${fehler === 1 ? 'Kugel' : 'Kugeln'} zu früh angehängt` : 'Alle 15 Kugeln fehlerfrei', merke }) }, 'Zum Ergebnis')); return; }
-    n = 0; const B = BAUM[r], S5 = [...B.k].sort((a, b) => a[1] - b[1]); l.a.textContent = `Kiste ${r + 1} von 3`; l.c.textContent = `Fehler: ${fehler}`;
+    n = 0; dran(r); const B = BAUM[r], S5 = [...B.k].sort((a, b) => a[1] - b[1]); l.a.textContent = `Kiste ${r + 1} von 3`; l.c.textContent = `Fehler: ${fehler}`;
     frage.innerHTML = `${B.t}<small>${B.sub} antippen</small>`; aus.innerHTML = '';
     kiste.replaceChildren(...mix(B.k).map((k) => { const b = h('button', { type: 'button', class: 'kugel', html: `<i>${k[2]}</i><span>${k[0]}</span>` }); b.onclick = () => tippen(b, k, S5); return b; }));
   }
@@ -163,8 +171,8 @@ function spielFlug(box, L, fertig) {
   function naechste() {
     phase++; Z = []; laeuft = false; serie = 0;
     if (phase >= FLUG.length) { const q = Math.max(0, (gefangen - falsch * .6) / Math.max(1, gefangen + verpasst)); return fertig({ pts: Math.round(q * 880) + Math.min(120, kekse * 8), stars: q >= .8 ? 3 : q >= .55 ? 2 : 1, info: `${gefangen} richtige Teilchen, ${falsch} falsche, ${kekse} Plätzchen`, merke }); }
-    const p = FLUG[phase]; rest = p.sek; takt = 0; decke.hidden = false;
-    decke.replaceChildren(h('small', {}, `Etappe ${phase + 1} von 3`), h('h2', {}, p.t), h('p', {}, phase ? 'Gleich geht es weiter.' : 'Ziehe den Schlitten mit dem Finger oder nimm die Pfeiltasten.'), h('button', { type: 'button', class: 'btn gruen', onclick: () => { decke.hidden = true; laeuft = true; c.focus({ preventScroll: true }); ton('hopp'); } }, 'Abflug!'));
+    const p = FLUG[phase]; rest = p.sek; takt = 0; decke.hidden = false; dran(phase);
+    decke.replaceChildren(h('small', {}, `Etappe ${phase + 1} von 3`), h('h2', {}, p.t), h('p', {}, `Jetzt steuert Wichtel ${dranWer(phase)[0]}. ${phase ? 'Gerät weitergeben!' : 'Zieht den Schlitten mit dem Finger oder nehmt die Pfeiltasten.'}`), h('button', { type: 'button', class: 'btn gruen', onclick: () => { decke.hidden = true; laeuft = true; c.focus({ preventScroll: true }); ton('hopp'); } }, 'Abflug!'));
     $('button', decke).focus({ preventScroll: true });
   }
   function spawn() {
@@ -206,23 +214,23 @@ function spielFlug(box, L, fertig) {
 // ================================================================ 6 Geschenke-Memory
 function spielMemory(box, L, fertig) {
   const K = mix(MEMORY.flatMap(([a, b], p) => [{ p, t: a }, { p, t: b }])); let offen = [], paare = 0, zuege = 0, zu = false;
-  const l = leiste(box, 'Finde 8 Paare'), feld = h('div', { class: 'memory' }), aus = h('div', { class: 'antwort', 'aria-live': 'polite' }); l.c.textContent = 'Züge: 0'; const farben = ['#d7263d', '#1f7a5c', '#2458b8', '#b8630a'];
+  const l = leiste(box, 'Findet 8 Paare'), feld = h('div', { class: 'memory' }), aus = h('div', { class: 'antwort', 'aria-live': 'polite' }); l.c.textContent = 'Züge: 0'; dran(0); const farben = ['#d7263d', '#1f7a5c', '#2458b8', '#b8630a'];
   const wo = 3 + Math.floor(Math.random() * 10);
   K.forEach((k, i) => { const b = h('button', { type: 'button', class: 'geschenk', style: `--g:${farben[(i * 5 + (i >> 2)) % 4]}`, 'aria-label': `Geschenk ${i + 1}` }, h('span', { class: 'vorn', 'aria-hidden': 'true' }), h('span', { class: 'innen', html: rich(k.t) })); b.onclick = () => auf(b, k); k.b = b; feld.append(b); });
   box.append(feld, aus, h('p', { class: 'klein-hin' }, 'Zusammen gehören Formel und Name, Fachwort und Bedeutung.'));
   function auf(b, k) {
     if (zu || offen.includes(k) || k.fertig) return; b.classList.add('offen'); b.setAttribute('aria-label', b.textContent); ton('tick'); offen.push(k); if (offen.length < 2) return;
     zuege++; l.c.textContent = `Züge: ${zuege}`; const [x, y] = offen;
-    if (x.p === y.p) { offen = []; paare++; x.fertig = y.fertig = true; x.b.classList.add('paar'); y.b.classList.add('paar'); ton('ok'); aus.innerHTML = `<div class="gut"><b>Paar!</b> ${rich(MEMORY[x.p][0])} = ${MEMORY[x.p][1]}</div>`; if (paare === 3 + (wo % 3)) { const v = versteck('memory'); if (v) { v.classList.add('im'); $('.klein-hin', box).append(v); } }
-      if (paare === 8) L.nach(() => fertig({ pts: Math.max(300, 1000 - Math.max(0, zuege - 11) * 32), stars: zuege <= 15 ? 3 : zuege <= 22 ? 2 : 1, info: `Alle Paare in ${zuege} Zügen`, merke: [] }), 1500); } else { zu = true; aus.innerHTML = ''; L.nach(() => { for (const z of offen) { z.b.classList.remove('offen'); z.b.setAttribute('aria-label', 'Geschenk'); } offen = []; zu = false; }, 950); }
+    if (x.p === y.p) { offen = []; paare++; x.fertig = y.fertig = true; x.b.classList.add('paar'); y.b.classList.add('paar'); ton('ok'); dran(zuege); aus.innerHTML = `<div class="gut"><b>Paar!</b> ${rich(MEMORY[x.p][0])} = ${MEMORY[x.p][1]}</div>`; if (paare === 3 + (wo % 3)) { const v = versteck('memory'); if (v) { v.classList.add('im'); $('.klein-hin', box).append(v); } }
+      if (paare === 8) L.nach(() => fertig({ pts: Math.max(300, 1000 - Math.max(0, zuege - 11) * 32), stars: zuege <= 15 ? 3 : zuege <= 22 ? 2 : 1, info: `Alle Paare in ${zuege} Zügen`, merke: [] }), 1500); } else { zu = true; aus.innerHTML = ''; L.nach(() => { for (const z of offen) { z.b.classList.remove('offen'); z.b.setAttribute('aria-label', 'Geschenk'); } offen = []; zu = false; dran(zuege); }, 950); }
   }
 }
 
 const SPIELE = [
-  { id: 'funk', i: '📻', t: 'Elfen-Funk', k: 'Stimmt das oder ist es Quatsch?', wie: 'Der Elfen-Funk meldet 12 Sprüche. Wische nach <b>rechts</b>, wenn es stimmt, und nach <b>links</b>, wenn es Quatsch ist. Schnell sein bringt Extrapunkte.', fn: spielFunk },
-  { id: 'schnee', i: '☃️', t: 'Schneeballschlacht', k: 'Wer wirft das Proton, wer fängt es?', wie: 'Der Schneeball ist ein <b>Proton</b> ({H^+}). Tippe auf den Schneemann, der wirft oder fängt. In manchen Runden sagst du, was danach aus dem Teilchen wird.', fn: spielSchnee },
-  { id: 'pinguin', i: '🐧', t: 'Pinguin-Hüpfen', k: 'Verdünnen ohne nasse Füße', wie: 'Hüpfe auf die Eisscholle mit dem richtigen pH-Wert. Denk an die Verdünnungstreppe: <b>10-fach verdünnt, pH +1</b>. Falsche Schollen brechen.', fn: spielPinguin },
-  { id: 'baum', i: '🎄', t: 'Baum-Panne', k: 'Kugeln von sauer bis alkalisch', wie: 'Ein Wichtel hat den Baum umgerannt. Hänge die Kugeln wieder auf: zuerst die <b>sauerste</b>, zuletzt die <b>am wenigsten saure</b>. Jede Kugel leuchtet dann in ihrer Indikatorfarbe.', fn: spielBaum },
-  { id: 'flug', i: '🛷', t: 'Schlittenflug', k: 'Fang die richtigen Teilchen', wie: 'Steuere den Schlitten und fange nur die Teilchen, die gerade gesucht sind. Drei Etappen, zum Schluss regnet es Plätzchen.', fn: spielFlug },
-  { id: 'memory', i: '🎁', t: 'Geschenke-Memory', k: '16 Päckchen, 8 Paare', wie: 'Decke immer zwei Päckchen auf. Zusammen gehören zum Beispiel Formel und Name. Je weniger Züge, desto mehr Punkte.', fn: spielMemory },
+  { id: 'funk', i: '📻', t: 'Elfen-Funk', k: 'Stimmt das oder ist es Quatsch?', wie: 'Der Elfen-Funk meldet 12 Sprüche. Einigt euch, dann wischt ihr nach <b>rechts</b>, wenn es stimmt, und nach <b>links</b>, wenn es Quatsch ist. Schnell sein bringt Extrapunkte.', fn: spielFunk },
+  { id: 'schnee', i: '☃️', t: 'Schneeballschlacht', k: 'Wer wirft das Proton, wer fängt es?', wie: 'Der Schneeball ist ein <b>Proton</b> ({H^+}). Tippt auf den Schneemann, der wirft oder fängt. In manchen Runden sagt ihr, was danach aus dem Teilchen wird.', fn: spielSchnee },
+  { id: 'pinguin', i: '🐧', t: 'Pinguin-Hüpfen', k: 'Verdünnen ohne nasse Füße', wie: 'Hüpft auf die Eisscholle mit dem richtigen pH-Wert. Denkt an die Verdünnungstreppe: <b>10-fach verdünnt, pH +1</b>. Falsche Schollen brechen.', fn: spielPinguin },
+  { id: 'baum', i: '🎄', t: 'Baum-Panne', k: 'Kugeln von sauer bis alkalisch', wie: 'Ein Wichtel hat den Baum umgerannt. Hängt die Kugeln wieder auf: zuerst die <b>sauerste</b>, zuletzt die <b>am wenigsten saure</b>. Jede Kugel leuchtet dann in ihrer Indikatorfarbe.', fn: spielBaum },
+  { id: 'flug', i: '🛷', t: 'Schlittenflug', k: 'Fangt die richtigen Teilchen', wie: 'Fangt mit dem Schlitten nur die Teilchen, die gerade gesucht sind. In jeder der drei Etappen steuert jemand anderes, der Rest ruft Kommandos. Zum Schluss regnet es Plätzchen.', fn: spielFlug },
+  { id: 'memory', i: '🎁', t: 'Geschenke-Memory', k: '16 Päckchen, 8 Paare', wie: 'Deckt reihum immer zwei Päckchen auf. Zusammen gehören zum Beispiel Formel und Name. Je weniger Züge, desto mehr Punkte.', fn: spielMemory },
 ];

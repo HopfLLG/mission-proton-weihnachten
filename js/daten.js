@@ -6,6 +6,9 @@
 const NAME_A = ['Zimtstern', 'Lametta', 'Pudding', 'Glitzer', 'Marzipan', 'Spekulatius', 'Vanillekipferl', 'Tannenzapfen', 'Kinderpunsch', 'Schneeflocken', 'Lebkuchen', 'Mandarinen', 'Knusper', 'Bratapfel'];
 const NAME_B = ['Protonius', 'Oxonia', 'Donatella', 'Akzeptorix', 'Pehwerta', 'Pipettus', 'Ionella', 'Molekulix', 'Indikatora', 'Brønstina', 'Kolbinius', 'Hadeplus'];
 const NAME_C = ['mit der Wackelmütze', 'aus dem Eiszapfenwald', 'im Ringelsockenmodus', 'von der Keksdose', 'mit Plätzchenausweis', 'auf Zuckerschock', 'mit eingebauter Lichterkette', 'vom dritten Schneehaufen links', 'ohne Winterreifen', 'mit Geschenkpapier-Diplom'];
+const teamName = (n) => `Team ${NAME_A[n[0]]}-${NAME_B[n[1]]} ${NAME_C[n[2]]}`;
+// Wer ist am Gerät dran? [Name, Farbe]
+const WICHTEL = [['Rot', '#d7263d'], ['Grün', '#1f7a5c'], ['Blau', '#2458b8']];
 
 // [Aussage, stimmt?, Erklärung]
 const FUNK = [
@@ -22,7 +25,7 @@ const FUNK = [
   ['Wasser-Moleküle können Protonen aufnehmen und auch abgeben. Echte Wichtelprofis!', true, 'Bei {HCl} nimmt Wasser ein Proton auf, bei {NH3} gibt es eins ab.'],
   ['pH 2 ist weniger sauer als pH 5.', false, 'Umgekehrt: Je kleiner der pH-Wert, desto saurer.'],
   ['Mit genug Wasser wird Salzsäure irgendwann alkalisch.', false, 'Beim Verdünnen nähert sich der pH-Wert nur der 7. Alkalisch wird es nie.'],
-  ['Trockenes Indikatorpapier wird über Salzsäure sofort knallrot.', false, 'Nur feuchtes Indikatorpapier wird rot. Ohne Wasser nimmt niemand das Proton von {HCl} auf. Merk dir das für Rudi.'],
+  ['Trockenes Indikatorpapier wird über Salzsäure sofort knallrot.', false, 'Nur feuchtes Indikatorpapier wird rot. Ohne Wasser nimmt niemand das Proton von {HCl} auf. Merkt euch das für Rudi.'],
   ['Das Ammonium-Ion {NH4^+} ist negativ geladen.', false, '{NH4^+} ist positiv: {NH3} hat ein Proton (+) aufgenommen.'],
   ['Blut hat etwa pH 2. Deshalb gucken Vampire so sauer.', false, 'Blut hat etwa pH 7,4. Die Vampire gucken aus anderen Gründen.'],
   ['Johannes Brønsted war das zehnte Rentier des Weihnachtsmanns.', false, 'Brønsted war ein dänischer Chemiker. Von einem Geweih ist nichts bekannt.'],
@@ -56,9 +59,9 @@ const MEMORY = [
 ];
 
 const FLUG = [
-  { t: 'Fang alle, die ein Proton verschenken können!', kurz: 'Fang: Protonendonatoren', gut: ['HCl', 'H3O+', 'NH4+'], bad: { 'Cl-': '{Cl^-}: kein H-Atom, nichts zu verschenken', 'Na+': '{Na^+}: kein H-Atom, nichts zu verschenken', CH4: '{CH4}: hat H-Atome, aber keine sauren' }, sek: 28 },
-  { t: 'Jetzt umgekehrt: Fang alle, die ein Proton aufnehmen können!', kurz: 'Fang: Protonenakzeptoren', gut: ['NH3', 'OH-', 'H2O'], bad: { 'NH4+': '{NH4^+}: kein freies Elektronenpaar', 'Na+': '{Na^+}: kein freies Elektronenpaar zum Andocken', CH4: '{CH4}: kein freies Elektronenpaar' }, sek: 28 },
-  { t: 'Plätzchen-Regen! Fang alles, nur keine Kohle!', kurz: 'Plätzchen-Regen', keks: true, sek: 15 },
+  { t: 'Fangt alle, die ein Proton verschenken können!', kurz: 'Fangt: Protonendonatoren', gut: ['HCl', 'H3O+', 'NH4+'], bad: { 'Cl-': '{Cl^-}: kein H-Atom, nichts zu verschenken', 'Na+': '{Na^+}: kein H-Atom, nichts zu verschenken', CH4: '{CH4}: hat H-Atome, aber keine sauren' }, sek: 28 },
+  { t: 'Jetzt umgekehrt: Fangt alle, die ein Proton aufnehmen können!', kurz: 'Fangt: Protonenakzeptoren', gut: ['NH3', 'OH-', 'H2O'], bad: { 'NH4+': '{NH4^+}: kein freies Elektronenpaar', 'Na+': '{Na^+}: kein freies Elektronenpaar zum Andocken', CH4: '{CH4}: kein freies Elektronenpaar' }, sek: 28 },
+  { t: 'Plätzchen-Regen! Fangt alles, nur keine Kohle!', kurz: 'Plätzchen-Regen', keks: true, sek: 15 },
 ];
 
 const WITZE = [
@@ -74,7 +77,7 @@ const WITZE = [
   'Warum schreibt der Weihnachtsmann alles auf? Sonst verliert er die Elementarteilchen aus den Augen.',
 ];
 
-const RAENGE = [[0, 'Keks-Praktikant:in', '🍪'], [1200, 'Lametta-Lehrling', '🎗️'], [2600, 'Protonen-Postbot:in', '📮'], [4000, 'Schlitten-Ingenieur:in', '🛷'], [5400, 'Ober-Wichtel im Nordpol-Labor', '🧝'], [6500, 'Legende vom Nordpol', '🌟']];
+const RAENGE = [[0, 'Krümel-Team', '🍪'], [1200, 'Lametta-Truppe', '🎗️'], [2600, 'Protonen-Post', '📮'], [4000, 'Schlitten-Crew', '🛷'], [5400, 'Ober-Wichtel im Nordpol-Labor', '🧝'], [6500, 'Legenden vom Nordpol', '🌟']];
 
 // Finale: Was hält Rudi die Nase hin?
 const REGAL = [

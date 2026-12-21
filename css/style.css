@@ -48,6 +48,11 @@ main { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding
 }
 @media (max-width: 700px) { .held { grid-template-columns: 1fr; gap: 6px; padding-top: 0; } .heldbild { order: -1; } .heldbild .rudi { width: 140px; } }
 
+.groesse { display: flex; gap: 8px; } .groesse button { min-height: 46px; padding: 6px 20px; border: 3px solid #c5d5ea; border-radius: 14px; background: #fff; font-weight: 900; } .groesse button[aria-pressed=true] { background: var(--gruen); border-color: var(--gruen); color: #fff; }
+.rollen { margin: 4px 0 6px; font-size: .95rem; } .wfarbe { font-weight: 900; color: var(--w); white-space: nowrap; margin-left: 4px; } .wfarbe i, .dran i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: var(--w); margin-right: 5px; }
+.dran { width: fit-content; margin: -4px auto 4px; border: 2px solid var(--w); color: var(--w); border-radius: 99px; padding: 2px 16px; font-weight: 900; font-size: .95rem; background: #fff; } .dran:empty { display: none; } .regel { font-weight: 800; color: var(--gruen); }
+.beamer::before { content: '●'; margin-right: 6px; color: #ff9a9a; } .beamer.ok::before { color: #7ee0b5; }
+
 /* Nordpol-Labor */
 .stand { display: flex; justify-content: space-between; align-items: end; gap: 6px 20px; flex-wrap: wrap; margin-bottom: 6px; }
 .stand small { display: block; opacity: .85; } .stand b { font: 400 1.3rem var(--t); color: var(--licht); } .stand p { margin: 0; font-size: .92rem; }
