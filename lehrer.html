@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lehrerseite · Mission Proton: Rudis Nase</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23ff2b2b'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body.lehrer { color: var(--tinte); background: #eef3fa; font-weight: 500; }
+  .lehrer .seite { max-width: 980px; margin: 0 auto; padding: 18px 16px 60px; }
+  .lehrer h1 { color: var(--rot2); } .lehrer h2 { color: var(--nacht2); margin-top: 1.6em; border-bottom: 3px solid #c9d8ec; padding-bottom: .2em; }
+  .lehrer h3 { font: 800 1.05rem 'Nunito', system-ui, sans-serif; margin: 1.1em 0 .3em; }
+  .lehrer .leise { color: var(--leise); }
+  .lehrer .box { background: #fff; border-radius: 14px; padding: 14px 18px; margin: 10px 0; box-shadow: 0 2px 10px -4px rgba(12,26,51,.35); }
+  .lehrer .hinweis { background: #fff6dc; border-left: 6px solid var(--licht); }
+  .lehrer .achtung { background: #fde8ea; border-left: 6px solid var(--rot); }
+  .lehrer nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+  .lehrer nav a { background: #fff; border-radius: 99px; padding: 4px 14px; text-decoration: none; font-weight: 800; font-size: .92rem; box-shadow: 0 1px 4px rgba(12,26,51,.25); }
+  .lehrer table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: .95rem; }
+  .lehrer th, .lehrer td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #dbe5f2; vertical-align: top; }
+  .lehrer th { background: #dfeefb; font-weight: 800; }
+  .lehrer .ja { color: var(--gruen); font-weight: 900; white-space: nowrap; } .lehrer .nein { color: var(--rot); font-weight: 900; white-space: nowrap; }
+  .lehrer ol, .lehrer ul { margin: .3em 0 .8em; padding-left: 1.4em; }
+  .lehrer .zwei { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .lehrer .btn { margin: 4px 6px 4px 0; }
+  .lehrer .f { white-space: nowrap; }
+  @media print { body.lehrer { background: #fff; } #schnee, .noprint { display: none !important; } .lehrer .box, .lehrer table { box-shadow: none; } .lehrer h2 { break-after: avoid; } .lehrer tr { break-inside: avoid; } }
+</style>
+</head>
+<body class="lehrer">
+<div class="seite">
+  <h1>Mission Proton: Rudis Nase · Lehrerseite</h1>
+  <p class="leise">Chemie Klasse 10, Weihnachtsvariante. Alle Lösungen auf dieser Seite werden aus den Spieldaten erzeugt und stimmen deshalb immer mit dem Spiel überein.</p>
+  <nav class="noprint" aria-label="Abschnitte">
+    <a href="#ablauf">Ablauf</a><a href="#beamer">Beamer</a><a href="#spiele">Die sechs Spiele</a><a href="#finale">Finale</a><a href="#funk">Lösungen Elfen-Funk</a><a href="#punkte">Punkte und Ränge</a><a href="#tipps">Tipps</a>
+  </nav>
+  <p class="noprint" style="margin-top:14px">
+    <a class="btn klein rot" href="index.html" target="_blank" rel="noopener">Spiel öffnen ↗</a>
+    <a class="btn klein hell" href="index.html?alle" target="_blank" rel="noopener">Spiel mit offenem Finale ↗</a>
+    <a class="btn klein hell" href="tafel.html" target="_blank" rel="noopener">Beamer-Seite ↗</a>
+    <button class="btn klein hell" type="button" onclick="print()">Drucken</button>
+  </p>
+
+  <h2 id="ablauf">Ablauf in Kürze</h2>
+  <div class="box">
+    <ol>
+      <li>Beamer-Seite öffnen (Vollbild). Die Klasse scannt den QR-Code oder öffnet <b>hopfllg.github.io/mission-proton-weihnachten</b>.</li>
+      <li>Zu zweit oder zu dritt an <b>einem Gerät</b>. Das Team würfelt seinen Wichtel-Namen und startet. Es erscheint ein Schlitten auf dem Beamer.</li>
+      <li>Die Teams spielen die sechs Spiele in beliebiger Reihenfolge. <b>Vier Spiele</b> öffnen das Finale „Rette Rudis Nase“.</li>
+      <li>Nach dem Finale gibt es eine Urkunde mit Rang. Das Klassenziel auf dem Beamer ist die Summe aller Teampunkte (4500 Punkte je Team).</li>
+    </ol>
+    <p class="leise">Inhaltlich nur bekannter Stoff: pH-Wert, Verdünnen, Säure und Base nach Brønsted. <b>Keine Neutralisation, keine Titration.</b></p>
+  </div>
+
+  <h2 id="beamer">Beamer und Raum</h2>
+  <div class="box">
+    <ul>
+      <li>Die Verbindung läuft über Supabase Realtime (nur Broadcast). Es wird nichts gespeichert. Übertragen werden nur Nummern für den Teamnamen, Teamgröße, Punkte und Sterne. Es gibt keine Klarnamen.</li>
+      <li>Standard-Raum ist <b>10b</b>. Für eine andere Klasse hängst du <code>?r=10a</code> an beide Adressen, an die Schüler- und an die Beamer-Seite. Beispiel: <code>tafel.html?r=10a</code> und <code>index.html?r=10a</code>. Der QR-Code auf dem Beamer zeigt immer auf den Standard-Raum, bei <code>?r=</code> also Adresse selbst nennen oder eigenen QR-Code erzeugen.</li>
+      <li>Tafel zurücksetzen: Knopf „Tafel leeren“ unten auf der Beamer-Seite. Mit „Ton“ schaltest du die Jingles aus.</li>
+      <li>Ohne Netz funktioniert das Spiel trotzdem. Es fehlt dann nur der Schlitten auf dem Beamer.</li>
+    </ul>
+  </div>
+
+  <h2 id="spiele">Die sechs Spiele</h2>
+  <div id="spielekarten"></div>
+  <h3>Schneeballschlacht: alle fünf Reaktionen</h3>
+  <table><thead><tr><th>Protonendonator (wirft)</th><th>Protonenakzeptor (fängt)</th><th>wird zu (Donator)</th><th>wird zu (Akzeptor)</th></tr></thead><tbody id="reaktionen"></tbody></table>
+  <h3>Pinguin-Hüpfen: Verdünnungstreppe</h3>
+  <div class="box">
+    <p>10-fach verdünnt: pH + 1. 100-fach: pH + 2. 1000-fach: pH + 3. Es gibt neun Zufallsrunden (auch rückwärts: „Wie war der pH-Wert vorher?“) und einen Schlusssprung:</p>
+    <p><b>Salzsäure pH 6, 1000-fach verdünnt → „knapp unter pH 7“</b>. Begründung im Spiel: Durch Verdünnen wird eine saure Lösung nie alkalisch, der pH-Wert nähert sich nur der 7. Diese Fehlvorstellung (pH 9) ist die häufigste.</p>
+  </div>
+  <h3>Baum-Panne: richtige Reihenfolge</h3>
+  <div id="baum"></div>
+  <h3>Schlittenflug: was gefangen werden muss</h3>
+  <table><thead><tr><th>Etappe</th><th>Fangen</th><th>Nicht fangen (und warum)</th></tr></thead><tbody id="flug"></tbody></table>
+  <h3>Geschenke-Memory: die acht Paare</h3>
+  <table><thead><tr><th>Karte A</th><th>Karte B</th></tr></thead><tbody id="memory"></tbody></table>
+
+  <h2 id="finale">Finale: Rette Rudis Nase</h2>
+  <div class="box">
+    <p><b>Lösung:</b> erst <b>Wassernebel</b>, dann <b>HCl-Gas</b>. Die Reihenfolge ist der Kern: Ohne Wasser nimmt niemand das Proton von HCl auf, genau wie beim trockenen Indikatorpapier. Danach tippen die Teams im Zoom auf das H-Atom von HCl (es springt als Proton zum Wasser-Molekül), und beantworten zuletzt, warum die Nase rot wird.</p>
+    <p class="ja">Reaktion: <span class="f">HCl</span> + <span class="f">H<sub>2</sub>O</span> → <span class="f">Cl<sup>−</sup></span> + <span class="f">H<sub>3</sub>O<sup>+</sup></span></p>
+    <p><b>Richtige Schlussantwort:</b> Es sind H<sub>3</sub>O<sup>+</sup>-Ionen entstanden, die den Indikator rot färben.</p>
+    <p class="leise">Fehlversuche kosten je 100 Punkte (Minimum 400). Es zählen: falscher Gegenstand (jeder nur einmal), HCl vor dem Wasser, Tipp auf das falsche H-Atom, falsche Schlussantwort.</p>
+  </div>
+  <table><thead><tr><th>Regal</th><th>Rückmeldung im Spiel</th></tr></thead><tbody id="regal"></tbody></table>
+  <div class="box achtung"><b>Sicherheit:</b> Nur im Spiel. Chlorwasserstoff ist ätzend. Das Spiel sagt das den Schülern auch am Ende ausdrücklich.</div>
+
+  <h2 id="funk">Lösungen Elfen-Funk (alle 22 Aussagen)</h2>
+  <p class="leise">Pro Durchgang werden 12 davon gezogen.</p>
+  <table><thead><tr><th>Aussage</th><th>Stimmt?</th><th>Begründung</th></tr></thead><tbody id="funktab"></tbody></table>
+
+  <h2 id="punkte">Punkte, Sterne, Ränge</h2>
+  <div class="zwei">
+    <div class="box"><h3 style="margin-top:0">Sterne</h3><ul>
+      <li><b>Elfen-Funk, Schneeball:</b> 11 bis 12 richtig = 3 Sterne, 8 bis 10 = 2, sonst 1. Ein fehlerfreier Durchgang gibt +40.</li>
+      <li><b>Pinguin:</b> höchstens 1-mal ins Wasser = 3 Sterne, bis 4-mal = 2.</li>
+      <li><b>Baum:</b> höchstens 1 Fehler = 3 Sterne, bis 4 = 2.</li>
+      <li><b>Flug:</b> Trefferquote ab 80 % = 3 Sterne, ab 55 % = 2.</li>
+      <li><b>Memory:</b> bis 15 Züge = 3 Sterne, bis 22 = 2.</li>
+      <li><b>Finale:</b> höchstens 1 Fehler = 3 Sterne, bis 3 = 2.</li>
+    </ul></div>
+    <div class="box"><h3 style="margin-top:0">Ränge nach Gesamtpunkten</h3><table><tbody id="raenge"></tbody></table></div>
+  </div>
+
+  <h2 id="tipps">Tipps für die Stunde</h2>
+  <div class="box">
+    <ul>
+      <li><b>Teamgröße:</b> zu zweit oder zu dritt. Die „Wichtel-Farben“ (Rot, Grün, Blau) zeigen, wer gerade am Gerät dran ist. Im Schlittenflug steuert pro Etappe jemand anderes.</li>
+      <li><b>Fehler sind gewollt:</b> Nach jeder falschen Antwort steht eine kurze Erklärung im Spiel. Am Ende jeder Runde zeigt das Ergebnis bis zu drei Punkte „Für den nächsten Versuch“.</li>
+      <li><b>Sicherung:</b> Nach dem Finale lässt du 2 bis 3 Teams die Reaktionsgleichung von HCl mit Wasser an der Tafel mit Donator und Akzeptor beschriften.</li>
+      <li><b>Differenzierung:</b> Schnelle Teams sammeln 3 Sterne in allen Spielen und spielen Memory und Elfen-Funk mehrfach. Für schwächere Teams reichen Pinguin, Baum, Memory und Schneeball.</li>
+      <li><b>Geräte:</b> Smartphone oder Tablet. Der Schlittenflug lässt sich per Finger, Maus oder Pfeiltasten steuern.</li>
+      <li><b>Hinweis:</b> Diese Lehrerseite ist öffentlich erreichbar (noindex), enthält aber nur Inhalte, die ohnehin im Spiel stehen.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="js/daten.js"></script>
+<script>
+'use strict';
+const esc2 = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// Formeln in {…} setzen; Text wird vorher maskiert, &shy; bleibt erhalten
+const rich2 = (s) => esc2(s).replace(/&#38;shy;/g, '&shy;').replace(/\{([^}]+)\}/g, (_, f) => { const [a, q] = f.split('^'); return `<span class="f">${a.replace(/\d+/g, '<sub>$&</sub>')}${q ? `<sup>${q.replace('-', '−')}</sup>` : ''}</span>`; });
+const $L = (id) => document.getElementById(id);
+const FORM = { H2O: 'H2O', 'H3O+': 'H3O^+', 'OH-': 'OH^-', 'NH4+': 'NH4^+', 'Cl-': 'Cl^-', 'Na+': 'Na^+', HCl: 'HCl', NH3: 'NH3', CH4: 'CH4', HAc: 'HAc', 'Ac-': 'Ac^-' };
+const fm = (k) => rich2(`{${FORM[k] || k}}`);
+
+// Die sechs Spiele (Beschreibungen kurz, passend zu spiele.js)
+const SP_INFO = [
+  ['📻', 'Elfen-Funk', 'Stimmt das oder ist es Quatsch?', 'Zwölf Aussagen, wischen nach rechts (stimmt) oder links (Quatsch). Tempo bringt Extrapunkte.', 'Säure/Base als Donator/Akzeptor, Oxonium-Ion, pH-Skala, Verdünnen.', 'Alle Lösungen siehe unten.'],
+  ['☃️', 'Schneeballschlacht', 'Wer wirft das Proton, wer fängt es?', 'Der Schneeball ist ein Proton. Zwölf Runden: Wer ist Donator, wer Akzeptor, und was entsteht daraus?', 'Protonenübergang nach Brønsted, Ladungsänderung durch Abgabe oder Aufnahme.', 'Reaktionen in der Tabelle unten.'],
+  ['🐧', 'Pinguin-Hüpfen', 'Verdünnen ohne nasse Füße', 'Zehn Runden: Auf die Scholle mit dem richtigen pH-Wert hüpfen. Falsche Schollen brechen.', 'Verdünnungstreppe, pH-Wert, Verdünnen macht nie alkalisch.', 'Regel: je 10-fach pH + 1.'],
+  ['🎄', 'Baum-Panne', 'Kugeln von sauer bis alkalisch', 'Drei Bäume, die Kugeln werden nach pH-Wert sortiert. Die Kugeln leuchten in der Indikatorfarbe.', 'pH-Skala und Alltagsstoffe, Zusammenhang pH und Konzentration an Oxonium-Ionen.', 'Reihenfolgen unten.'],
+  ['🛷', 'Schlittenflug', 'Fangt die richtigen Teilchen', 'Drei Etappen, in jeder steuert jemand anderes. Am Ende regnet es Plätzchen (nur Kohle ausweichen).', 'Welches Teilchen kann Proton abgeben, welches aufnehmen (freies Elektronenpaar).', 'Tabelle unten.'],
+  ['🎁', 'Geschenke-Memory', '16 Päckchen, 8 Paare', 'Reihum zwei Päckchen aufdecken. Formel und Name gehören zusammen.', 'Fachbegriffe und Formeln: Oxonium, Hydroxid, Ammonium, Chlorid, Proton, Donator, Akzeptor, neutral.', 'Paare unten.'],
+];
+$L('spielekarten').innerHTML = '<div class="zwei">' + SP_INFO.map(([i, t, k, ab, lz, l], n) => `<div class="box"><h3 style="margin:0">${i} ${n + 1}. ${t}</h3><p class="leise" style="margin:.1em 0 .5em">${k}</p><p><b>Ablauf:</b> ${ab}</p><p><b>Lernziel:</b> ${lz}</p><p class="leise"><b>Lösung:</b> ${l}</p></div>`).join('') + '</div>';
+
+$L('reaktionen').innerHTML = REAKTIONEN.map((r) => `<tr><td>${fm(r.don)}</td><td>${fm(r.akz)}</td><td>${fm(r.pd)}</td><td>${fm(r.pa)}</td></tr>`).join('');
+
+$L('baum').innerHTML = BAUM.map((b) => `<div class="box"><b>${esc2(b.t)}</b> <span class="leise">(${rich2(b.sub.replace('H₃O⁺', '{H3O^+}'))})</span><ol>${b.k.map(([n, ph, s]) => `<li>${s} ${esc2(n)}: <b>pH ${String(ph).replace('.', ',')}</b></li>`).join('')}</ol></div>`).join('');
+
+$L('flug').innerHTML = FLUG.map((p) => `<tr><td>${esc2(p.kurz)}</td><td>${p.keks ? 'Plätzchen' : p.gut.map(fm).join(', ')}</td><td>${p.keks ? 'Kohle' : Object.values(p.bad).map(rich2).join('<br>')}</td></tr>`).join('');
+
+$L('memory').innerHTML = MEMORY.map(([a, b]) => `<tr><td>${rich2(a)}</td><td>${rich2(b)}</td></tr>`).join('');
+
+$L('regal').innerHTML = REGAL.map((x) => `<tr><td>${x.i} ${rich2(x.t)}</td><td>${x.r ? rich2(x.r) : x.id === 'wasser' ? '<span class="ja">Richtig, zuerst.</span> Die Nase wird feucht. Wasser-Moleküle warten auf ein Proton.' : '<span class="ja">Richtig, danach.</span> Ohne Wasser vorher passiert nichts („Nichts passiert“).'}</td></tr>`).join('');
+
+$L('funktab').innerHTML = FUNK.map(([a, ok, e]) => `<tr><td>${rich2(a)}</td><td class="${ok ? 'ja' : 'nein'}">${ok ? 'stimmt' : 'falsch'}</td><td>${rich2(e)}</td></tr>`).join('');
+
+$L('raenge').innerHTML = RAENGE.map(([p, n, i]) => `<tr><td>${i}</td><td>${esc2(n)}</td><td style="text-align:right"><b>${p.toLocaleString('de-DE')}</b> P.</td></tr>`).join('');
+</script>
+</body>
+</html>
